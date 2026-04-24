@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Takshashila University — Admission Assistant</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --orange:       #E85420;
+            --orange-dark:  #C44218;
+            --orange-light: #FFF0EB;
+            --navy:         #1B2952;
+            --navy-dark:    #141F3E;
+            --gold:         #F5A623;
+            --white:        #FFFFFF;
+            --gray-50:      #F9FAFB;
+            --gray-100:     #F3F4F6;
+            --gray-200:     #E5E7EB;
+            --gray-300:     #D1D5DB;
+            --gray-400:     #9CA3AF;
+            --gray-500:     #6B7280;
+            --gray-600:     #4B5563;
+            --gray-700:     #374151;
+            --gray-800:     #1F2937;
+            --gray-900:     #111827;
+            --shadow-sm:    0 1px 3px rgba(0,0,0,0.08);
+            --shadow-md:    0 4px 12px rgba(0,0,0,0.12);
+            --font:         'Poppins', sans-serif;
+        }
+
+        html, body { height: 100%; overflow: hidden; }
+
+        body {
+            font-family: var(--font);
+            background: var(--gray-100);
+            color: var(--gray-900);
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ── Header ── */
+        .header {
+            background: var(--navy);
+            color: white;
+            padding: 0 24px;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+            z-index: 100;
+            flex-shrink: 0;
+        }
+
+        .header-brand { display: flex; align-items: center; gap: 14px; }
+
+        .logo {
+            width: 46px;
+            height: 46px;
+            border-radius: 50%;
+            background: var(--orange);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            box-shadow: 0 0 0 3px rgba(255,255,255,0.15);
+        }
+
+        .logo svg { width: 30px; height: 30px; }
+
+        .brand-text { line-height: 1.25; }
+
+        .brand-name {
+            font-size: 15px;
+            font-weight: 700;
+            letter-spacing: 0.6px;
+            color: white;
+        }
+
+        .brand-tagline {
+            font-size: 11px;
+            color: rgba(255,255,255,0.55);
+            font-weight: 400;
+        }
+
+        .header-badge {
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            color: white;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .status-dot {
+            width: 7px; height: 7px;
+            border-radius: 50%;
+            background: #4ADE80;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+
+        /* ── Layout ── */
+        .main { display: flex; flex: 1; overflow: hidden; }
+
+        /* ── Sidebar ── */
+        .sidebar {
+            width: 280px;
+            background: white;
+            border-right: 1px solid var(--gray-200);
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            flex-shrink: 0;
+        }
+
+        .sidebar::-webkit-scrollbar { width: 4px; }
+        .sidebar::-webkit-scrollbar-thumb { background: var(--gray-200); border-radius: 2px; }
+
+        .sidebar-hero {
+            background: linear-gradient(145deg, var(--orange), var(--orange-dark));
+            padding: 24px 18px 20px;
+            color: white;
+        }
+
+        .sidebar-hero h2 {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .sidebar-hero p {
+            font-size: 12px;
+            line-height: 1.55;
+            opacity: 0.88;
+        }
+
+        .sidebar-section {
+            padding: 16px 14px;
+            border-bottom: 1px solid var(--gray-100);
+        }
+
+        .section-label {
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.1px;
+            color: var(--gray-400);
+            margin-bottom: 10px;
+        }
+
+        .quick-btn {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            width: 100%;
+            text-align: left;
+            padding: 9px 12px;
+            border: 1.5px solid var(--gray-200);
+            border-radius: 10px;
+            background: var(--gray-50);
+            cursor: pointer;
+            font-family: var(--font);
+            font-size: 12.5px;
+            color: var(--gray-700);
+            font-weight: 500;
+            margin-bottom: 6px;
+            transition: all 0.18s ease;
+            line-height: 1.4;
+        }
+
+        .quick-btn::before {
+            content: "›";
+            color: var(--orange);
+            font-size: 16px;
+            line-height: 1.1;
+            flex-shrink: 0;
+            font-weight: 700;
+        }
+
+        .quick-btn:hover {
+            background: var(--orange-light);
+            border-color: var(--orange);
+            color: var(--orange-dark);
+            transform: translateX(3px);
+        }
+
+        .quick-btn:last-child { margin-bottom: 0; }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .stat-card {
+            background: var(--orange-light);
+            border-radius: 10px;
+            padding: 12px 8px;
+            text-align: center;
+        }
+
+        .stat-number {
+            display: block;
+            font-size: 20px;
+            font-weight: 800;
+            color: var(--orange);
+            line-height: 1;
+        }
+
+        .stat-label {
+            font-size: 10px;
+            color: var(--gray-500);
+            font-weight: 500;
+            margin-top: 4px;
+            line-height: 1.3;
+        }
+
+        /* ── Chat Area ── */
+        .chat-wrapper {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            background: var(--gray-50);
+        }
+
+        .messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .messages::-webkit-scrollbar { width: 5px; }
+        .messages::-webkit-scrollbar-track { background: transparent; }
+        .messages::-webkit-scrollbar-thumb { background: var(--gray-300); border-radius: 3px; }
+
+        /* ── Message ── */
+        .message {
+            display: flex;
+            gap: 10px;
+            max-width: 78%;
+            animation: msgIn 0.25s ease;
+        }
+
+        @keyframes msgIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .message.user {
+            margin-left: auto;
+            flex-direction: row-reverse;
+        }
+
+        .avatar {
+            width: 34px; height: 34px;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 11px; font-weight: 700;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .bot  .avatar { background: var(--navy);   color: white; }
+        .user .avatar { background: var(--orange); color: white; font-size: 12px; }
+
+        .bubble-wrap { display: flex; flex-direction: column; gap: 4px; }
+
+        .sender-name {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--gray-400);
+            padding: 0 3px;
+        }
+
+        .message.user .sender-name { text-align: right; }
+
+        .bubble {
+            padding: 12px 16px;
+            border-radius: 14px;
+            font-size: 13.5px;
+            line-height: 1.65;
+        }
+
+        .bot .bubble {
+            background: white;
+            color: var(--gray-800);
+            border: 1px solid var(--gray-200);
+            border-top-left-radius: 4px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .user .bubble {
+            background: var(--orange);
+            color: white;
+            border-top-right-radius: 4px;
+        }
+
+        .bubble p { margin-bottom: 8px; }
+        .bubble p:last-child { margin-bottom: 0; }
+
+        /* ── Sources ── */
+        .sources { margin-top: 8px; }
+
+        .sources-toggle {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 11.5px;
+            font-weight: 600;
+            color: var(--orange);
+            cursor: pointer;
+            background: none;
+            border: none;
+            font-family: var(--font);
+            padding: 2px 0;
+        }
+
+        .sources-toggle:hover { color: var(--orange-dark); }
+
+        .chevron {
+            width: 13px; height: 13px;
+            transition: transform 0.2s;
+        }
+
+        .sources-toggle.open .chevron { transform: rotate(180deg); }
+
+        .sources-list { display: none; flex-direction: column; gap: 6px; margin-top: 8px; }
+        .sources-list.open { display: flex; }
+
+        .source-item {
+            background: var(--orange-light);
+            border-left: 3px solid var(--orange);
+            padding: 8px 12px;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .source-name {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--navy);
+            margin-bottom: 3px;
+        }
+
+        .source-excerpt {
+            font-size: 11.5px;
+            color: var(--gray-600);
+            line-height: 1.5;
+        }
+
+        /* ── Typing ── */
+        .typing-row {
+            display: flex;
+            gap: 10px;
+            align-items: flex-end;
+        }
+
+        .typing-dots {
+            background: white;
+            border: 1px solid var(--gray-200);
+            border-radius: 14px;
+            border-bottom-left-radius: 4px;
+            padding: 12px 16px;
+            display: flex;
+            gap: 5px;
+            align-items: center;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .typing-dots span {
+            width: 7px; height: 7px;
+            border-radius: 50%;
+            background: var(--orange);
+            animation: bounce 1.2s infinite;
+        }
+
+        .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes bounce {
+            0%, 80%, 100% { transform: translateY(0); opacity: 0.4; }
+            40%            { transform: translateY(-6px); opacity: 1; }
+        }
+
+        /* ── Empty State ── */
+        .empty-state {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            padding: 40px 20px;
+            text-align: center;
+        }
+
+        .empty-icon {
+            width: 80px; height: 80px;
+            border-radius: 50%;
+            background: var(--orange-light);
+            display: flex; align-items: center; justify-content: center;
+        }
+
+        .empty-icon svg { width: 40px; height: 40px; fill: var(--orange); }
+
+        .empty-state h3 {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--gray-700);
+        }
+
+        .empty-state p {
+            font-size: 13.5px;
+            line-height: 1.65;
+            color: var(--gray-500);
+            max-width: 320px;
+        }
+
+        /* ── Input ── */
+        .input-area {
+            background: white;
+            border-top: 1px solid var(--gray-200);
+            padding: 14px 20px 16px;
+            flex-shrink: 0;
+        }
+
+        .input-row { display: flex; gap: 10px; align-items: flex-end; }
+
+        .input-box {
+            flex: 1;
+            min-height: 44px;
+            max-height: 120px;
+            padding: 10px 16px;
+            border: 1.5px solid var(--gray-200);
+            border-radius: 22px;
+            font-family: var(--font);
+            font-size: 13.5px;
+            color: var(--gray-900);
+            resize: none;
+            outline: none;
+            line-height: 1.5;
+            overflow-y: auto;
+            transition: border-color 0.2s;
+            background: var(--gray-50);
+        }
+
+        .input-box:focus { border-color: var(--orange); background: white; }
+        .input-box::placeholder { color: var(--gray-400); }
+
+        .send-btn {
+            width: 44px; height: 44px;
+            border-radius: 50%;
+            background: var(--orange);
+            color: white;
+            border: none;
+            cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0;
+            transition: all 0.18s ease;
+            box-shadow: 0 2px 8px rgba(232,84,32,0.35);
+        }
+
+        .send-btn:hover  { background: var(--orange-dark); transform: scale(1.06); }
+        .send-btn:active { transform: scale(0.95); }
+        .send-btn:disabled {
+            background: var(--gray-300);
+            box-shadow: none;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .send-btn svg { width: 18px; height: 18px; }
+
+        .input-hint {
+            font-size: 11px;
+            color: var(--gray-400);
+            margin-top: 7px;
+            text-align: center;
+        }
+
+        /* ── Error ── */
+        .error-bubble {
+            background: #FEF2F2;
+            border: 1px solid #FECACA;
+            color: #DC2626;
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-size: 13px;
+        }
+
+        /* ── Responsive ── */
+        @media (max-width: 768px) {
+            .sidebar { display: none; }
+            .message { max-width: 92%; }
+        }
+
+        @media (max-width: 480px) {
+            .header { padding: 0 14px; }
+            .brand-name { font-size: 13px; letter-spacing: 0.2px; }
+            .header-badge span { display: none; }
+            .messages { padding: 14px; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ── Header ─────────────────────────────────────────────────────────── -->
+<header class="header">
+    <div class="header-brand">
+        <div class="logo">
+            <svg viewBox="0 0 100 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <!-- Outer ring -->
+                <circle cx="50" cy="50" r="46" stroke="white" stroke-width="3.5" fill="none"/>
+                <!-- Base platform -->
+                <rect x="16" y="76" width="68" height="6" rx="2" fill="white"/>
+                <!-- Left pillar -->
+                <rect x="22" y="40" width="10" height="38" rx="1.5" fill="white"/>
+                <!-- Right pillar -->
+                <rect x="68" y="40" width="10" height="38" rx="1.5" fill="white"/>
+                <!-- Center pillar -->
+                <rect x="45" y="46" width="10" height="32" rx="1.5" fill="white"/>
+                <!-- Pillar capitals -->
+                <rect x="18" y="36" width="18" height="6" rx="2" fill="white"/>
+                <rect x="64" y="36" width="18" height="6" rx="2" fill="white"/>
+                <rect x="41" y="42" width="18" height="6" rx="2" fill="white"/>
+                <!-- Arch -->
+                <path d="M26 38 Q50 16 74 38" stroke="white" stroke-width="4" fill="none"
+                      stroke-linecap="round"/>
+                <!-- Apex circle -->
+                <circle cx="50" cy="16" r="5" fill="white"/>
+            </svg>
+        </div>
+        <div class="brand-text">
+            <div class="brand-name">TAKSHASHILA UNIVERSITY</div>
+            <div class="brand-tagline">Admission Assistant · 2026–27</div>
+        </div>
+    </div>
+    <div class="header-badge">
+        <div class="status-dot"></div>
+        <span>AI Assistant Online</span>
+    </div>
+</header>
+
+<!-- ── Main ───────────────────────────────────────────────────────────── -->
+<div class="main">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-hero">
+            <h2>Admissions Open 2026</h2>
+            <p>Ask me anything about courses, eligibility, fees, transport, and campus life at Takshashila University.</p>
+        </div>
+
+        <div class="sidebar-section">
+            <div class="section-label">Quick Questions</div>
+            <button class="quick-btn" onclick="askQuestion(this)">What courses are available?</button>
+            <button class="quick-btn" onclick="askQuestion(this)">What is the fee structure?</button>
+            <button class="quick-btn" onclick="askQuestion(this)">What are the registration fees?</button>
+            <button class="quick-btn" onclick="askQuestion(this)">Is transport facility available?</button>
+            <button class="quick-btn" onclick="askQuestion(this)">What are the industry integrated program fees?</button>
+            <button class="quick-btn" onclick="askQuestion(this)">What documents are required for admission?</button>
+        </div>
+
+        <div class="sidebar-section">
+            <div class="section-label">Campus at a Glance</div>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <span class="stat-number">10+</span>
+                    <span class="stat-label">Industry Tie-ups</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-number">150+</span>
+                    <span class="stat-label">Acres Campus</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-number">70+</span>
+                    <span class="stat-label">Degree Programs</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-number">2026</span>
+                    <span class="stat-label">Admissions Open</span>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Chat -->
+    <div class="chat-wrapper">
+        <div class="messages" id="messages">
+            <div class="empty-state" id="emptyState">
+                <div class="empty-icon">
+                    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-2 12H6v-2h12v2zm0-3H6V9h12v2zm0-3H6V6h12v2z"/>
+                    </svg>
+                </div>
+                <h3>Hello! How can I help you?</h3>
+                <p>Ask me about admissions, courses, fees, eligibility criteria, and anything else about Takshashila University.</p>
+            </div>
+        </div>
+
+        <div class="input-area">
+            <div class="input-row">
+                <textarea
+                    class="input-box"
+                    id="userInput"
+                    placeholder="Ask about admissions, fees, courses..."
+                    rows="1"
+                    onkeydown="handleKey(event)"
+                    oninput="autoResize(this)"
+                ></textarea>
+                <button class="send-btn" id="sendBtn" onclick="sendMessage()" title="Send">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+                    </svg>
+                </button>
+            </div>
+            <div class="input-hint">Enter to send &nbsp;·&nbsp; Shift+Enter for new line</div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    const API = '';
+    let busy = false;
+
+    function autoResize(el) {
+        el.style.height = 'auto';
+        el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+    }
+
+    function handleKey(e) {
+        if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+    }
+
+    function askQuestion(btn) {
+        document.getElementById('userInput').value = btn.textContent.trim();
+        sendMessage();
+    }
+
+    function removeEmptyState() {
+        const el = document.getElementById('emptyState');
+        if (el) el.remove();
+    }
+
+    function scrollBottom() {
+        const m = document.getElementById('messages');
+        m.scrollTop = m.scrollHeight;
+    }
+
+    function appendMessage(role, text, sources) {
+        removeEmptyState();
+        const container = document.getElementById('messages');
+
+        const wrap = document.createElement('div');
+        wrap.className = `message ${role}`;
+
+        const av = document.createElement('div');
+        av.className = 'avatar';
+        av.textContent = role === 'bot' ? 'TU' : 'You';
+
+        const bWrap = document.createElement('div');
+        bWrap.className = 'bubble-wrap';
+
+        const name = document.createElement('div');
+        name.className = 'sender-name';
+        name.textContent = role === 'bot' ? 'Admission Assistant' : 'You';
+
+        const bubble = document.createElement('div');
+        bubble.className = 'bubble';
+        bubble.innerHTML = renderText(text);
+
+        bWrap.appendChild(name);
+        bWrap.appendChild(bubble);
+
+        if (role === 'bot' && sources && sources.length > 0) {
+            bWrap.appendChild(buildSources(sources));
+        }
+
+        wrap.appendChild(av);
+        wrap.appendChild(bWrap);
+        container.appendChild(wrap);
+        scrollBottom();
+    }
+
+    function renderText(raw) {
+        const escaped = raw
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;');
+
+        return '<p>' + escaped
+            .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+            .replace(/\*(.*?)\*/g, '<em>$1</em>')
+            .replace(/\n\n+/g, '</p><p>')
+            .replace(/\n/g, '<br>') + '</p>';
+    }
+
+    function buildSources(sources) {
+        const wrap = document.createElement('div');
+        wrap.className = 'sources';
+
+        const toggle = document.createElement('button');
+        toggle.className = 'sources-toggle';
+        toggle.innerHTML = `
+            <svg viewBox="0 0 24 24" fill="currentColor" style="width:13px;height:13px">
+                <path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm4 18H6V4h7v5h5v11z"/>
+            </svg>
+            ${sources.length} source${sources.length > 1 ? 's' : ''} used
+            <svg class="chevron" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M7 10l5 5 5-5z"/>
+            </svg>`;
+
+        const list = document.createElement('div');
+        list.className = 'sources-list';
+
+        sources.forEach(s => {
+            const item = document.createElement('div');
+            item.className = 'source-item';
+            const excerpt = (s.excerpt || '').substring(0, 220);
+            item.innerHTML = `
+                <div class="source-name">&#128196; ${s.source || 'Document'}</div>
+                ${excerpt ? `<div class="source-excerpt">${excerpt}${s.excerpt && s.excerpt.length > 220 ? '…' : ''}</div>` : ''}`;
+            list.appendChild(item);
+        });
+
+        toggle.addEventListener('click', () => {
+            toggle.classList.toggle('open');
+            list.classList.toggle('open');
+        });
+
+        wrap.appendChild(toggle);
+        wrap.appendChild(list);
+        return wrap;
+    }
+
+    function showTyping() {
+        removeEmptyState();
+        const container = document.getElementById('messages');
+        const row = document.createElement('div');
+        row.className = 'typing-row';
+        row.id = 'typingRow';
+
+        const av = document.createElement('div');
+        av.className = 'avatar bot';
+        av.style.cssText = 'width:34px;height:34px;border-radius:50%;background:var(--navy);color:white;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0';
+        av.textContent = 'TU';
+
+        const dots = document.createElement('div');
+        dots.className = 'typing-dots';
+        dots.innerHTML = '<span></span><span></span><span></span>';
+
+        row.appendChild(av);
+        row.appendChild(dots);
+        container.appendChild(row);
+        scrollBottom();
+    }
+
+    function hideTyping() {
+        const el = document.getElementById('typingRow');
+        if (el) el.remove();
+    }
+
+    function showError(msg) {
+        const container = document.getElementById('messages');
+        const wrap = document.createElement('div');
+        wrap.className = 'message bot';
+
+        const av = document.createElement('div');
+        av.className = 'avatar';
+        av.style.cssText = 'background:#DC2626;color:white;font-size:13px;font-weight:700';
+        av.textContent = '!';
+
+        const bWrap = document.createElement('div');
+        bWrap.className = 'bubble-wrap';
+
+        const name = document.createElement('div');
+        name.className = 'sender-name';
+        name.textContent = 'Error';
+
+        const err = document.createElement('div');
+        err.className = 'error-bubble';
+        err.textContent = msg;
+
+        bWrap.appendChild(name);
+        bWrap.appendChild(err);
+        wrap.appendChild(av);
+        wrap.appendChild(bWrap);
+        container.appendChild(wrap);
+        scrollBottom();
+    }
+
+    async function sendMessage() {
+        if (busy) return;
+        const input = document.getElementById('userInput');
+        const question = input.value.trim();
+        if (!question) return;
+
+        input.value = '';
+        input.style.height = 'auto';
+        busy = true;
+        document.getElementById('sendBtn').disabled = true;
+
+        appendMessage('user', question, []);
+        showTyping();
+
+        try {
+            const res = await fetch(`${API}/api/chat`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ question })
+            });
+
+            hideTyping();
+
+            if (!res.ok) {
+                const body = await res.json().catch(() => ({}));
+                throw new Error(body.detail || `Server error ${res.status}`);
+            }
+
+            const data = await res.json();
+            appendMessage('bot', data.answer, data.sources || []);
+
+        } catch (err) {
+            hideTyping();
+            showError(err.message || 'Could not connect to the server. Please try again.');
+        } finally {
+            busy = false;
+            document.getElementById('sendBtn').disabled = false;
+            input.focus();
+        }
+    }
+
+    document.getElementById('userInput').focus();
+</script>
+
+</body>
+</html>
