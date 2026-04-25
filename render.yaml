@@ -1,0 +1,32 @@
+services:
+  - type: web
+    name: admission-bot
+    env: docker
+    dockerfilePath: ./Dockerfile
+    autoDeploy: true
+    healthCheckPath: /api/health
+    envVars:
+      - key: LLM_PROVIDER
+        value: huggingface
+      - key: LLM_MODEL
+        value: google/gemma-2-2b-it
+      - key: EMBEDDING_MODEL
+        value: sentence-transformers/all-MiniLM-L6-v2
+      - key: CHROMA_PERSIST_DIR
+        value: /var/data/chroma_db
+      - key: DOCUMENTS_DIR
+        value: /var/data/documents
+      - key: HF_HOME
+        value: /var/data/hf_home
+      - key: SENTENCE_TRANSFORMERS_HOME
+        value: /var/data/sentence_transformers
+      - key: CORS_ALLOW_ORIGINS
+        value: "*"
+      - key: PROTECT_ADMIN_ENDPOINTS
+        value: "true"
+      - key: WEB_CONCURRENCY
+        value: "1"
+    disks:
+      - name: admission-data
+        mountPath: /var/data
+        sizeGB: 5

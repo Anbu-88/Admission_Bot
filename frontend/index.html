@@ -713,6 +713,15 @@
             .replace(/\n/g, '<br>') + '</p>';
     }
 
+    function escapeHtml(str) {
+        return String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
     function buildSources(sources) {
         const wrap = document.createElement('div');
         wrap.className = 'sources';
@@ -734,10 +743,13 @@
         sources.forEach(s => {
             const item = document.createElement('div');
             item.className = 'source-item';
-            const excerpt = (s.excerpt || '').substring(0, 220);
+            const rawExcerpt = (s.excerpt || '').substring(0, 220);
+            const safeName = escapeHtml(s.source || 'Document');
+            const safeExcerpt = escapeHtml(rawExcerpt);
+            const ellipsis = s.excerpt && s.excerpt.length > 220 ? '…' : '';
             item.innerHTML = `
-                <div class="source-name">&#128196; ${s.source || 'Document'}</div>
-                ${excerpt ? `<div class="source-excerpt">${excerpt}${s.excerpt && s.excerpt.length > 220 ? '…' : ''}</div>` : ''}`;
+                <div class="source-name">&#128196; ${safeName}</div>
+                ${rawExcerpt ? `<div class="source-excerpt">${safeExcerpt}${ellipsis}</div>` : ''}`;
             list.appendChild(item);
         });
 

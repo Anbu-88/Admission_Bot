@@ -6,6 +6,12 @@ __pycache__/
 .env.*
 !.env.example
 chroma_db/
+documents/
+.venv/
+.pytest_cache/
+.mypy_cache/
 .git/
 .gitignore
-*.md
+*.db
+*.sqlite3
+*.bin

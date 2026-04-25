@@ -110,16 +110,15 @@ def scan_folder() -> list[Path]:
 
 
 def load_folder_chunks(already_indexed: set[str]) -> list[tuple[str, list[LCDocument]]]:
-    try:
-        results = []
-        for docx_path in scan_folder():
-            name = docx_path.name
-            if name in already_indexed:
-                continue
+    results = []
+    for docx_path in scan_folder():
+        name = docx_path.name
+        if name in already_indexed:
+            continue
+        try:
             chunks = load_and_chunk(str(docx_path), source_name=name)
             if chunks:
                 results.append((name, chunks))
-        return results
-    except Exception as e:
-        logger.error(f"Error loading folder chunks: {e}")
-        raise
+        except Exception as e:
+            logger.error(f"Skipping {name} — failed to load/chunk: {e}")
+    return results

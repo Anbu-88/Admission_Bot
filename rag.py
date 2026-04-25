@@ -2,19 +2,17 @@ import logging
 import re
 # from langdetect import detect
 # from googletrans import Translator
-from tenacity import retry, stop_after_attempt, wait_exponential
+from tenacity import RetryError, retry, retry_if_exception, stop_after_attempt, wait_exponential
+from huggingface_hub import InferenceClient
+from huggingface_hub.utils import HfHubHTTPError
 from langchain.schema import Document
-from langchain_ollama import ChatOllama
-from langchain.prompts import ChatPromptTemplate
-from langchain_core.output_parsers import StrOutputParser
 from vector_store import get_store
 from config import settings
 
 logger = logging.getLogger(__name__)
 # translator = Translator()
 
-_PROMPT = ChatPromptTemplate.from_template(
-    """You are a helpful admission assistant for a university.
+_PROMPT_TEMPLATE = """You are a helpful admission assistant for a university.
 Answer the question using ONLY the context below.
 If the answer is not found in the context, respond with:
 "I don't have information about that in the admission documents."
@@ -27,7 +25,6 @@ Context:
 Question: {question}
 
 Answer:"""
-)
 
 
 _STOPWORDS = {
@@ -181,57 +178,80 @@ def _retrieve_docs(question: str) -> list[Document]:
     return [doc for _, doc in ranked[: settings.top_k]]
 
 
-@retry(stop=stop_after_attempt(settings.max_retries), wait=wait_exponential(multiplier=1, min=4, max=10))
-def _call_llm_with_retry(chain, inputs):
-    return chain.invoke(inputs)
+def _build_prompt(context: str, question: str) -> str:
+    safe_context = context.strip() or "No relevant context found in indexed documents."
+    return _PROMPT_TEMPLATE.format(context=safe_context, question=question)
+
+
+def _get_hf_client() -> InferenceClient:
+    model_or_endpoint = settings.llm_base_url.strip() or settings.llm_model
+    token = settings.hf_api_token.strip() or None
+    return InferenceClient(model=model_or_endpoint, token=token, timeout=settings.timeout)
+
+
+def _is_retryable_exception(exc: Exception) -> bool:
+    # Config errors and auth failures are permanent — never retry them.
+    if isinstance(exc, (ValueError, RuntimeError)):
+        return False
+    if isinstance(exc, HfHubHTTPError):
+        status_code = getattr(getattr(exc, "response", None), "status_code", None)
+        return status_code in (429,) or (status_code is not None and status_code >= 500)
+    return True
+
+
+@retry(
+    stop=stop_after_attempt(settings.max_retries),
+    wait=wait_exponential(multiplier=1, min=2, max=10),
+    retry=retry_if_exception(_is_retryable_exception),
+)
+def _call_llm_with_retry(prompt: str) -> str:
+    provider = settings.llm_provider.strip().lower()
+    if provider != "huggingface":
+        raise ValueError(
+            f"Unsupported LLM_PROVIDER '{settings.llm_provider}'. "
+            "Use 'huggingface' for cloud open-source inference."
+        )
+
+    client = _get_hf_client()
+    try:
+        response = client.text_generation(
+            prompt=prompt,
+            max_new_tokens=settings.llm_max_new_tokens,
+            temperature=settings.llm_temperature,
+            do_sample=settings.llm_temperature > 0,
+            return_full_text=False,
+        )
+    except HfHubHTTPError as exc:
+        status_code = getattr(getattr(exc, "response", None), "status_code", None)
+        if status_code in (401, 403):
+            raise RuntimeError(
+                "Hugging Face authentication failed. Set a valid HF_API_TOKEN."
+            ) from exc
+        if status_code == 404:
+            raise RuntimeError(
+                f"Model or endpoint not found: {settings.llm_base_url or settings.llm_model}"
+            ) from exc
+        raise
+    except Exception as exc:
+        if not settings.hf_api_token:
+            raise RuntimeError(
+                "Hugging Face inference call failed. Set HF_API_TOKEN for production usage."
+            ) from exc
+        raise
+    return response.strip()
 
 
 def answer(question: str) -> dict:
     try:
-        # Detect language with fallback
-        # try:
-        #     lang = detect(question)
-        #     logger.info(f"Detected language: {lang}")
-        # except Exception as e:
-        #     logger.warning(f"Language detection failed: {e}. Defaulting to English.")
-        #     lang = 'en'
-        lang = 'en'  # Temporary: assume English
-
-        # Translate to English if not English, with fallback
+        # Language detection / translation disabled — assumes English input.
+        # To re-enable: uncomment langdetect / googletrans blocks and restore
+        # the lang variable and conditional translation calls.
         question_en = question
-        # if lang != 'en':
-        #     try:
-        #         question_en = translator.translate(question, src=lang, dest='en').text
-        #         logger.info(f"Translated question to English: {question_en}")
-        #     except Exception as e:
-        #         logger.warning(f"Translation failed: {e}. Using original question as fallback.")
-        #         question_en = question  # Fallback to original
-
-        llm = ChatOllama(
-            base_url=settings.ollama_base_url,
-            model=settings.ollama_model,
-            temperature=0.1,
-        )
 
         retrieved_docs = _retrieve_docs(question_en)
         formatted_context = _format_docs(retrieved_docs)
-
-        chain = (
-            _PROMPT
-            | llm
-            | StrOutputParser()
-        )
-
-        response_text = _call_llm_with_retry(chain, {"context": formatted_context, "question": question_en})
-
-        # Translate answer back if original was not English, with fallback
-        # if lang != 'en':
-        #     try:
-        #         response_text = translator.translate(response_text, src='en', dest=lang).text
-        #         logger.info(f"Translated answer back to {lang}")
-        #     except Exception as e:
-        #         logger.warning(f"Reverse translation failed: {e}. Returning English answer.")
-        #         # Keep English answer as fallback
+        prompt = _build_prompt(formatted_context, question_en)
+        response_text = _call_llm_with_retry(prompt)
 
         sources = [
             {
@@ -245,8 +265,13 @@ def answer(question: str) -> dict:
             "question": question,
             "answer": response_text,
             "sources": sources,
-            "model": settings.ollama_model,
+            "model": settings.llm_model,
         }
-    except Exception as e:
-        logger.error(f"Error in answer function: {e}")
+    except RetryError as exc:
+        last_exc = exc.last_attempt.exception()
+        message = str(last_exc) if last_exc else "LLM request failed after retries."
+        logger.error(f"Error in answer function after retries: {message}")
+        raise RuntimeError(message) from last_exc
+    except Exception as exc:
+        logger.error(f"Error in answer function: {exc}")
         raise
