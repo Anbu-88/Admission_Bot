@@ -10,6 +10,10 @@ class Settings(BaseSettings):
     chunk_size: int = 500
     chunk_overlap: int = 50
     top_k: int = 4
+    use_multilingual_embeddings: bool = False
+    multilingual_embed_model: str = "paraphrase-multilingual-MiniLM-L12-v2"
+    max_retries: int = 3
+    timeout: int = 30
 
     model_config = {"env_file": ".env"}
 

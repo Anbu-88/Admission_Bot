@@ -11,8 +11,8 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY . .
 
-RUN mkdir -p documents chroma_db frontend
+# Only create documents and frontend directories - let Python create chroma_db at runtime
+RUN rm -rf chroma_db && mkdir -p documents frontend
 
 EXPOSE 8000
-
 CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
