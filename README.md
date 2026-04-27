@@ -1,6 +1,6 @@
 # Admission Chatbot (Render-ready, no Ollama dependency)
 
-This project is now configured for cloud deployment with open-source models on Hugging Face Inference, while keeping Gemma-family model usage.
+This project is configured for cloud deployment with open-source models on Hugging Face Inference.
 
 ## What changed
 
@@ -18,14 +18,15 @@ This project is now configured for cloud deployment with open-source models on H
   - `.gitignore`
   - stricter `.dockerignore`
 
-## Model choice (Gemma)
+## Model choice
 
-Set `LLM_MODEL` to the Gemma model you want to run via Hugging Face Inference.
+Set `LLM_MODEL` to a conversational model supported by your Hugging Face provider routing.
 
 Example:
 
 ```env
-LLM_MODEL=google/gemma-2-2b-it
+LLM_MODEL=Qwen/Qwen2.5-7B-Instruct
+HF_PROVIDER=auto
 ```
 
 If you need an exact custom checkpoint, host it behind a TGI/vLLM endpoint and set:
@@ -43,8 +44,9 @@ Use `.env.example` as the template.
 Core variables:
 
 - `LLM_PROVIDER=huggingface`
-- `LLM_MODEL=google/gemma-2-2b-it`
+- `LLM_MODEL=Qwen/Qwen2.5-7B-Instruct`
 - `HF_API_TOKEN=...` (recommended for production)
+- `HF_PROVIDER=auto`
 - `EMBEDDING_MODEL=sentence-transformers/all-MiniLM-L6-v2`
 - `CHROMA_PERSIST_DIR=./chroma_db` (local)
 - `DOCUMENTS_DIR=./documents` (local)
@@ -90,6 +92,9 @@ On startup, the app auto-indexes new documents.
 Copy-Item .env.example .env
 docker compose up --build
 ```
+
+By default, Docker maps the app to `http://localhost:8001`.  
+Set `HOST_PORT` in `.env` if you need a different host port.
 
 ### Python
 

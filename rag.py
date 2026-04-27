@@ -184,14 +184,46 @@ def _build_prompt(context: str, question: str) -> str:
 
 
 def _get_hf_client() -> InferenceClient:
-    model_or_endpoint = settings.llm_base_url.strip() or settings.llm_model
     token = settings.hf_api_token.strip() or None
-    return InferenceClient(model=model_or_endpoint, token=token, timeout=settings.timeout)
+    base_url = settings.llm_base_url.strip()
+    if base_url:
+        return InferenceClient(model=base_url, token=token, timeout=settings.timeout)
+
+    provider = settings.hf_provider.strip().lower()
+    if provider and provider != "auto":
+        return InferenceClient(
+            model=settings.llm_model,
+            provider=provider,
+            token=token,
+            timeout=settings.timeout,
+        )
+    return InferenceClient(model=settings.llm_model, token=token, timeout=settings.timeout)
+
+
+def _extract_chat_text(response) -> str:
+    choices = getattr(response, "choices", None) or []
+    if not choices:
+        return ""
+
+    first_choice = choices[0]
+    message = getattr(first_choice, "message", None)
+    if message is None and isinstance(first_choice, dict):
+        message = first_choice.get("message")
+
+    if isinstance(message, dict):
+        return (message.get("content") or "").strip()
+
+    content = getattr(message, "content", None)
+    if isinstance(content, str):
+        return content.strip()
+    if content is not None:
+        return str(content).strip()
+    return ""
 
 
 def _is_retryable_exception(exc: Exception) -> bool:
     # Config errors and auth failures are permanent — never retry them.
-    if isinstance(exc, (ValueError, RuntimeError)):
+    if isinstance(exc, (ValueError, RuntimeError, StopIteration)):
         return False
     if isinstance(exc, HfHubHTTPError):
         status_code = getattr(getattr(exc, "response", None), "status_code", None)
@@ -214,6 +246,22 @@ def _call_llm_with_retry(prompt: str) -> str:
 
     client = _get_hf_client()
     try:
+        # Prefer chat completion for modern Inference Providers routing.
+        # Fall back to text-generation for older endpoint-style backends.
+        try:
+            chat_response = client.chat_completion(
+                messages=[{"role": "user", "content": prompt}],
+                max_tokens=settings.llm_max_new_tokens,
+                temperature=settings.llm_temperature,
+            )
+            chat_text = _extract_chat_text(chat_response)
+            if chat_text:
+                return chat_text
+        except ValueError as exc:
+            message = str(exc).lower()
+            if "task 'conversational'" not in message:
+                raise
+
         response = client.text_generation(
             prompt=prompt,
             max_new_tokens=settings.llm_max_new_tokens,
@@ -229,16 +277,24 @@ def _call_llm_with_retry(prompt: str) -> str:
             ) from exc
         if status_code == 404:
             raise RuntimeError(
-                f"Model or endpoint not found: {settings.llm_base_url or settings.llm_model}"
+                "Model or provider route not found. "
+                f"Current setting: {settings.llm_base_url or settings.llm_model}. "
+                "Try a conversational model like 'Qwen/Qwen2.5-7B-Instruct' "
+                "or set HF_PROVIDER to a provider that supports your model."
             ) from exc
         raise
+    except StopIteration as exc:
+        raise RuntimeError(
+            "The selected model/provider combination does not expose a compatible generation route. "
+            "Try LLM_MODEL=Qwen/Qwen2.5-7B-Instruct."
+        ) from exc
     except Exception as exc:
         if not settings.hf_api_token:
             raise RuntimeError(
                 "Hugging Face inference call failed. Set HF_API_TOKEN for production usage."
             ) from exc
         raise
-    return response.strip()
+    return str(response).strip()
 
 
 def answer(question: str) -> dict:

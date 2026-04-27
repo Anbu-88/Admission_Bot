@@ -8,7 +8,7 @@ class Settings(BaseSettings):
 
     llm_provider: str = Field(default="huggingface", validation_alias=AliasChoices("LLM_PROVIDER"))
     llm_model: str = Field(
-        default="google/gemma-2-2b-it",
+        default="Qwen/Qwen2.5-7B-Instruct",
         validation_alias=AliasChoices("LLM_MODEL", "OLLAMA_MODEL"),
     )
     llm_base_url: str = Field(
@@ -19,6 +19,7 @@ class Settings(BaseSettings):
         default="",
         validation_alias=AliasChoices("HF_API_TOKEN", "HUGGINGFACEHUB_API_TOKEN"),
     )
+    hf_provider: str = Field(default="auto", validation_alias=AliasChoices("HF_PROVIDER"))
     llm_temperature: float = Field(default=0.1, validation_alias=AliasChoices("LLM_TEMPERATURE"))
     llm_max_new_tokens: int = Field(default=700, validation_alias=AliasChoices("LLM_MAX_NEW_TOKENS"))
 
